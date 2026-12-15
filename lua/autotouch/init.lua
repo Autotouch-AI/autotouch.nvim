@@ -71,12 +71,13 @@ end
 function M.resolve_api_key(opts)
   opts = opts or {}
   local candidates = {
-    opts.api_key,
-    M.config.api_key,
-    vim.env and vim.env.AUTOTOUCH_API_KEY or nil,
-    os.getenv("AUTOTOUCH_API_KEY"),
+    [1] = opts.api_key,
+    [2] = M.config.api_key,
+    [3] = vim.env and vim.env.AUTOTOUCH_API_KEY or nil,
+    [4] = os.getenv("AUTOTOUCH_API_KEY"),
   }
-  for _, val in ipairs(candidates) do
+  for i = 1, 4 do
+    local val = candidates[i]
     if type(val) == "string" and trim(val) ~= "" then
       return trim(val)
     end
