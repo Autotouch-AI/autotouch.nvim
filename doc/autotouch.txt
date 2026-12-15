@@ -1,0 +1,149 @@
+*autotouch.txt*  Official Neovim integration for Autotouch AI
+
+==============================================================================
+CONTENTS                                                   *autotouch-contents*
+
+    1. Introduction ............................. |autotouch-introduction|
+    2. Requirements ............................. |autotouch-requirements|
+    3. Installation ............................. |autotouch-install|
+    4. Configuration ............................ |autotouch-configuration|
+    5. Commands ................................. |autotouch-commands|
+    6. Lua API .................................. |autotouch-api|
+    7. License .................................. |autotouch-license|
+
+==============================================================================
+1. INTRODUCTION                                        *autotouch-introduction*
+
+*autotouch.nvim* is the official Neovim plugin for Autotouch AI
+(https://www.autotouch.ai), the AI-first sales engagement platform for growing
+sales teams.
+
+It lets developers and revenue engineers verify API credentials, search leads
+and companies, enroll leads into Autotouch, and jump directly to the web
+workspace or documentation without leaving Neovim.
+
+Documentation: https://www.autotouch.ai/docs
+
+==============================================================================
+2. REQUIREMENTS                                        *autotouch-requirements*
+
+- Neovim >= 0.9 (uses `vim.system` on 0.10+ with `vim.fn.system` fallback)
+- `curl` available in `$PATH`
+- An Autotouch Developer API key exported as `$AUTOTOUCH_API_KEY` or passed to
+  |autotouch.setup()|
+
+==============================================================================
+3. INSTALLATION                                             *autotouch-install*
+
+Using lazy.nvim: >lua
+    {
+      "Autotouch-AI/autotouch.nvim",
+      opts = {
+        -- api_key = os.getenv("AUTOTOUCH_API_KEY"),
+      },
+    }
+<
+
+Using packer.nvim: >lua
+    use({
+      "Autotouch-AI/autotouch.nvim",
+      config = function()
+        require("autotouch").setup()
+      end,
+    })
+<
+
+Using vim-plug: >vim
+    Plug 'Autotouch-AI/autotouch.nvim'
+<
+
+==============================================================================
+4. CONFIGURATION                                      *autotouch-configuration*
+
+Call `require("autotouch").setup(opts)` with any of the following optional
+settings:
+
+>lua
+    require("autotouch").setup({
+      api_key = nil,                             -- defaults to $AUTOTOUCH_API_KEY
+      base_url = "https://app.autotouch.ai/api", -- REST API base URL
+      app_url = "https://app.autotouch.ai",      -- Web app base URL
+      web_url = "https://www.autotouch.ai",      -- Website & docs URL
+      cli_bin = "autotouch",                     -- Optional CLI executable
+      curl_bin = "curl",                         -- HTTP client executable
+      timeout_ms = 15000,                        -- Command timeout (ms)
+      limit = 25,                                -- Default search page size
+      open_win = "split",                        -- "split" | "vsplit" | "float"
+    })
+<
+
+==============================================================================
+5. COMMANDS                                                *autotouch-commands*
+
+                                                             *:AutotouchStatus*
+:AutotouchStatus
+    Verifies your `$AUTOTOUCH_API_KEY` against `GET /auth/check` and displays
+    workspace details and granted scopes in a scratch buffer.
+
+                                                             *:AutotouchSearch*
+:AutotouchSearch [leads|companies] [query]
+    Searches leads (`POST /leads/query`) or companies (`POST /companies/query`)
+    and opens the formatted results in a scratch buffer (`q` to close).
+    Defaults to searching leads. Prompts interactively if no query is given.
+
+                                                             *:AutotouchEnroll*
+:AutotouchEnroll [email] [first_name] [last_name] [company_domain]
+:AutotouchEnroll email=<addr> [first_name=<name>] [last_name=<name>]
+                 [company=<domain>] [title=<role>] [sequence=<id>]
+    Creates or enrolls a lead in Autotouch via `POST /leads/` (or delegates to
+    the `autotouch` CLI when `sequence=<id>` is passed and the CLI is
+    installed). Prompts interactively if called without arguments.
+
+                                                               *:AutotouchOpen*
+:AutotouchOpen [target]
+    Opens Autotouch in your system browser via `vim.ui.open`. Supported
+    targets:
+    - `app` (default)   https://app.autotouch.ai
+    - `docs`            https://www.autotouch.ai/docs
+    - `web`             https://www.autotouch.ai
+    - `leads`           https://app.autotouch.ai/leads
+    - `companies`       https://app.autotouch.ai/companies
+    - `sequences`       https://app.autotouch.ai/sequences
+    - `settings`        https://app.autotouch.ai/settings
+
+==============================================================================
+6. LUA API                                                      *autotouch-api*
+
+                                                            *autotouch.setup()*
+autotouch.setup({opts})
+    Merges user configuration into `autotouch.config`.
+
+                                                           *autotouch.status()*
+autotouch.status([{opts}])
+    Calls `GET /auth/check`. Returns `data, err`.
+
+                                                           *autotouch.search()*
+autotouch.search({query}, [{kind}], [{opts}])
+    Queries leads or companies (`kind` = `"leads"` or `"companies"`). Returns
+    `data, err`.
+
+                                                           *autotouch.enroll()*
+autotouch.enroll({input}, [{opts}])
+    Creates/enrolls a lead from a command string or Lua table. Returns
+    `data, err`.
+
+                                                             *autotouch.open()*
+autotouch.open([{target}], [{opts}])
+    Opens an Autotouch URL in the system browser. Returns `url, err`.
+
+                                                          *autotouch.request()*
+autotouch.request({method}, {path}, [{body}], [{opts}])
+    Low-level authenticated JSON helper against the Autotouch REST API.
+
+==============================================================================
+7. LICENSE                                                  *autotouch-license*
+
+MIT License. Copyright (c) 2026 Autotouch AI.
+https://www.autotouch.ai
+
+vim:tw=78:ts=8:ft=help:norl:

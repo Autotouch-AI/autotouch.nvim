@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  test:
+    name: Neovim Lua Tests & Help Tags
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Lua & Neovim (stable)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lua5.1 curl tar
+          curl -sSL https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz -o /tmp/nvim.tar.gz
+          sudo tar -xzf /tmp/nvim.tar.gz -C /usr/local --strip-components=1
+          nvim --version
+
+      - name: Check Lua 5.1 syntax (luac)
+        run: |
+          luac5.1 -p lua/autotouch/init.lua
+          luac5.1 -p plugin/autotouch.lua
+          luac5.1 -p tests/run_tests.lua
+
+      - name: Verify vimdoc help tags
+        run: |
+          nvim --headless -u NONE -c "helptags doc" -c "qa!"
+          test -s doc/tags
+          rm -f doc/tags
+
+      - name: Run headless Neovim unit tests
+        run: |
+          nvim --headless -u NONE -l tests/run_tests.lua
